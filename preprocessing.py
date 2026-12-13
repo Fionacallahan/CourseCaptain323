@@ -4,7 +4,7 @@ import pandas as pd
 EXCLUDE_STATUS = ["cancelled", "canceled", "inactive"]
 SEMESTER_FROM_SUFFIX = {"01" : "Fall", "02" : "Spring"}
 NUMERIC = [ "prev_enrolled", "prev_cap", "prev_n_sections","prev_was_full", "same_sem_last_year", "credits"]
-CATEGORICAL = ["course_code", "dept_code", "core_area", "semester"]
+CATEGORICAL = ["course_code", "dept_code", "semester"]
 
 def read_table(path, sep=None):
     """Read Excel or delimited text; handles UTF-8 or Windows-1252 encoding."""
@@ -54,12 +54,11 @@ def load_course_term(files):
                n_sections=("section_id", "count"),
                any_closed=("closed", "max"),
                dept_code=("dept_code", "first"),
-               credits=("credits", "first"),
-               core_area=("core_area", "first"))
+               credits=("credits", "first"))
             .reset_index())
 
     # Cleaning 
-    ct["core_area"] = ct["core_area"].fillna("none").astype(str)
+    
     ct["dept_code"] = ct["dept_code"].astype(str)
     ct["course_code"] = ct["course_code"].astype(str)
     ct = ct.merge(terms, on="term_code", how="left")
