@@ -1,0 +1,18 @@
+
+ · GITIGNORE
+# macOS
+.DS_Store
+._*
+ 
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+ 
+# Jupyter
+.ipynb_checkpoints/
+ 
+# Editors
+.vscode/
+.idea/

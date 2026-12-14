@@ -2,7 +2,7 @@
 Implementation of our program including Linear Regression and Genetic Algorithms
 
 """
-from ga_operators import (initialize_population, fitness, crossover, inversion_mutation, tournament_selection, apply_elitism)
+from src.ga_operators import (initialize_population, fitness, crossover, inversion_mutation, tournament_selection, apply_elitism)
 import random
 
 def genetic_algorithm():
