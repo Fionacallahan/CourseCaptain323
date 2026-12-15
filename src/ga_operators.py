@@ -10,38 +10,78 @@ apply elitism to create a new population.
 
 
 import random
-
+from preprocessing import make_course_table
 
 def initialize_population(population_size=50):
     """
-    first step in GA 
-    """
-    # what is our chromosomes going to look like?? 
-    # option: represented as a matrix? 5x5 
-    # each slot has a course ID 
-    # but different matrices? for the different courses? 
+    The first step in a Genetic Algorithm 
 
+    Due to the nature of how chromosomes are represented, the first step 
+    is randomly creating a chromosome, and then creating a population of these chromosomes. 
+
+    The initial population size is 50, but depending on how model evaluation goes, 
+    the user is able to switch it to gain a better result. 
+    """
+    # a chromosome is represented as: 
+    # a dictionary: "course ID": ____, "room": ___, "time": ___
+    # this is done in the create_chromosome class
+    courses = make_course_table()
+    rooms = make_room_table()
+    times = make_time_table()
+
+    population = []
+    
+    
+    for i in range(population_size): 
+        chromosome = create_chromosome(courses, rooms, times)
+        population.append(chromosome)
+
+    return population
+
+def create_chromosome(courses, rooms, times):
+    individual = []
+
+    for course in courses: 
+        assignment = {"course_id": course, 
+                      "room": random.choice(rooms),
+                      "time": random.choice(times)}
+
+        individual.append(assignment)
+
+    return individual
 
 
 def fitness(chromosome):
     """
-    Calculate the fitness of the a certain class schedule
+    TODO: Calculate the fitness of the a certain class schedule
     
     """
+
+
     # fitness will be number of non-attacking pairs based on the school that the class is in?
     # thinking integer-valued
 
-def tournament_selection(population, fitnessValues):
+def tournament_selection(population):
     """
-    Choose the individuals from population to serve as the parents 
-    Choose ones with lowest fitness 
+    USing the tournamnet_selection method, chromosomes will be selected based on their fitness level from the method, 
+    `fitness(chromosome)`
+
+    This method was selected based on the results from Homework 5 - it served as the best selection method compared to the 
+    Roulette Wheel method. 
     
     """
+    fitness_weights = []
+
+    for i in population: 
+        fitness_weights.append(fitness(i))
+
     #randomly select subset of chromosomes and choose the one with the highest fitness 
+    selected = random.choices(population, weights = fitness_weights, k = 1)[0]
+    return selected.copy() 
 
 def crossover(parentOne, parentTwo):
     """
-    Combine genetic information from selected parents to produce offspring 
+    TODO: Combine genetic information from selected parents to produce offspring 
     """
     # WAYS: order cross-over or multi-point would be most beneficial! 
     
