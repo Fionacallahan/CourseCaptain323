@@ -1,5 +1,6 @@
 import numpy as np
 import pandas as pd
+import csv
 
 EXCLUDE_STATUS = ["cancelled", "canceled", "inactive"]
 SEMESTER_FROM_SUFFIX = {"01" : "Fall", "02" : "Spring"}
@@ -83,3 +84,12 @@ def add_lag_features(ct):
 
     # First offering of each course has no history -> can't be used for training
     return ct.dropna(subset=["prev_enrolled"]).reset_index(drop=True)
+
+def make_course_table():
+    course_data = []
+    with open('course.csv', mode='r') as file:
+        reader = csv.reader(file)
+        next(reader)
+        course_data = [row[0] for row in reader]
+
+    return course_data

@@ -4,6 +4,7 @@ Implementation of our program including Linear Regression and Genetic Algorithms
 """
 from src.ga_operators import (initialize_population, fitness, crossover, inversion_mutation, tournament_selection, apply_elitism)
 import random
+from src.GreedyStrategy import (is_valid_assignment, calculate_cost)
 
 def genetic_algorithm():
     """
@@ -17,7 +18,7 @@ def genetic_algorithm():
     NEED to repeat until a stopping criterion is met: satisfactory fitness: NO CONFLICTS
     
     """
-    population = initialize_population
+    population = initialize_population(population_size=50)
     chromosome = population[1]
     target = fitness(chromosome)
 
@@ -47,6 +48,8 @@ def genetic_algorithm():
             final_population = apply_elitism(population, new_population, elite_size) 
             population = final_population
 
+            return population
+
 
 def linear_regression():
     """
@@ -54,4 +57,14 @@ def linear_regression():
         predict the enrollment number for each course for an upcoming semester
 
     """
+
+def greedy_schedulign():
+    """
+    A greedy scheduling approach will be used as our baseline model in comparison 
+    with the genetic_algorithm model. It will provide a finalized course scheduling, as well, 
+    and be evaluated on the number of "conflicts" generated - the same metric used for 
+    our genetic_algorithm() evaluation. 
+
+    """
+    
     
