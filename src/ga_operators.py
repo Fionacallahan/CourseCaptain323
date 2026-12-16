@@ -26,6 +26,8 @@ def initialize_population(population_size=50):
     # a dictionary: "course ID": ____, "room": ___, "time": ___
     # this is done in the create_chromosome class
     courses = make_course_table()
+
+    # TODO: create these lists
     rooms = make_room_table()
     times = make_time_table()
 
@@ -70,7 +72,9 @@ def tournament_selection(population):
     Roulette Wheel method. 
     
     """
-    fitness_weights = []
+
+    #TODO: is this actually tournament selection?
+    contestants = random.sample(population, min(tournament_size, len(population)))
 
     for i in population: 
         fitness_weights.append(fitness(i))
@@ -83,30 +87,86 @@ def crossover(parentOne, parentTwo):
     """
     TODO: Combine genetic information from selected parents to produce offspring 
     """
-    # WAYS: order cross-over or multi-point would be most beneficial! 
-    
-    
-    pass
+    # We will be using uniform crossover because the order does NOT matter very much
+    child = []
 
-def inversion_mutation(chromosome, mutation_rate):
+    for geneOne, geneTwo in zip(parentOne, parentTwo):
+
+        #TODO: what happens if this is not true??
+        if geneOne["course_id"] == geneTwo["course_id"]:
+            selected_gene = random.choice([geneOne, geneTwo])
+            assignment = {"course_id": geneOne["course_id"],
+            "room": selected_gene["room"],
+            "time": selected_gene["time"]}
+
+            child.append(assignment)
+
+        else:
+            pass
+
+    return child
+
+    
+def random_assignment_mutation(chromosome, rooms, time, mutation_rate):
     """
-    Randomly modify genes to introduce variation
+    Randomly modify genes to introduce variation with room and time assingments
     """
     # select two positions and reverse the sequence between them
     probability = random.random()
-    chromosome_copy = chromosome.copy()
-    if probability < mutation_rate:
-        first_index, second_index = sorted(
-            random.sample(range(len(chromosome)), 2)
-        )
+    chromosome_copy = [gene.copy() for gene in chromosome]
+    
+    for gene in chromosome_copy:
 
-        chromosome_copy[first_index:second_index + 1] = reversed(
-            chromosome_copy[first_index:second_index + 1]
-        )
+        if probability < mutation_rate:
+            if random.choice(["room", "time"]) == "room":
+                gene["room"] = random.choice(rooms)
 
+            else: 
+                gene["time"] = random.choice(time)
 
     return chromosome_copy
 
 
 def apply_elitism(population, offspring, elite_size=1):
-    pass
+    """
+    Using the default, elite_size = 1, we will preserve the best 
+    chromsome from the previous generation and combine them with the best 
+    offspring to create next generation
+
+    This method is able to be called recursively when creating generation after generation
+    
+    """
+    new_population = [chromosome.copy() for chromosome in offspring]
+    best_indices = []
+
+    #index_values = []
+    for j in range(elite_size):
+        best_index = None
+
+        for i in range(len(population)):
+            if i in best_indices: 
+                continue
+
+            if best_index is None or fitness(population[i]) > fitness(population[best_index]):
+                best_index = i
+
+        best_indices.append(best_index)
+
+    worst_indices = []
+    
+    for j in range(elite_size):
+        worst_index = None
+
+        for i in range(len(offspring)):
+            if i in worst_indices: 
+                continue
+
+            if worst_index is None or fitness(offspring[i]) < fitness(offspring[worst_index]):
+                worst_index = i
+
+        worst_indices.append(worst_index)
+    
+    for i in range(elite_size):
+        new_population[worst_indices[i]] = population[best_indices[i]].copy()
+
+    return new_population

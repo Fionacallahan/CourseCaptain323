@@ -2,7 +2,7 @@
 Implementation of our program including Linear Regression and Genetic Algorithms
 
 """
-from src.ga_operators import (initialize_population, fitness, crossover, inversion_mutation, tournament_selection, apply_elitism)
+from src.ga_operators import (initialize_population, fitness, crossover, random_assignment_mutation, tournament_selection, apply_elitism)
 import random
 from src.GreedyStrategy import (is_valid_assignment, calculate_cost)
 
@@ -37,8 +37,10 @@ def genetic_algorithm():
 
             #mutation: inversion
             mutation_rate = .5
-            childOne = inversion_mutation(childOne, mutation_rate)
-            childTwo = inversion_mutation(childTwo, mutation_rate)
+
+            #TODO: take in rooms and times
+            childOne = random_assignment_mutation(childOne, rooms, time, mutation_rate)
+            childTwo = random_assignment_mutation(childTwo, rooms, time, mutation_rate)
 
 
             new_population.append(childOne)
