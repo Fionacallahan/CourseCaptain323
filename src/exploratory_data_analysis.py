@@ -1,7 +1,7 @@
 import csv
 import pandas as pd
 import matplotlib.pyplot as plt
-from preprocessing import read_table
+from src.preprocessing import read_table
 
 def compute_summary_statistics():
     
@@ -10,10 +10,15 @@ def compute_summary_statistics():
     cap_data = []
     #section = read_table()
     with open("input_data/most_important/student_cap.csv", mode='r') as file:
-        reader = csv.reader(file)
+        reader = csv.reader(file, delimiter='\t')
         next(reader)
-        enrolled_data = [row[3] for row in reader]
-        cap_data = [row[2] for row in reader]
+        #print(row[2] for row in reader)
+        for row in reader: 
+            if len(row) < 4:
+                continue 
+
+            cap_data.append(int(row[2]))
+            enrolled_data.append(int(row[3]))
 
     j = 0
     capped = 0
@@ -29,11 +34,11 @@ def compute_summary_statistics():
     print("The number of sections that are over the limit: ", over)
 
     #figure out how many sections of a class are offered each term: 
-    section = pd.read_csv("input_data/most_important/section.csv")
+    section = pd.read_csv('input_data/most_important/section.csv')
 
     sections_per_term = (section.groupby("term_code")["section_id"].count().reset_index(name="total_sections"))
 
-    terms = pd.read_csv("input_data/most_important/terms.csv")
+    terms = pd.read_csv('input_data/most_important/terms.csv')
 
     # Merge the summary with the term information
     sections_per_term = sections_per_term.merge(
