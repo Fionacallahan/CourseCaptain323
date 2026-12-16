@@ -2,9 +2,9 @@
 Implementation of our program including Linear Regression and Genetic Algorithms
 
 """
-from src.ga_operators import (initialize_population, fitness, crossover, random_assignment_mutation, tournament_selection, apply_elitism)
+from src.ga_operators import initialize_population, fitness, crossover, random_assignment_mutation, tournament_selection, apply_elitism
 import random
-from src.GreedyStrategy import (is_valid_assignment, calculate_cost)
+#from src.GreedyStrategy import (calculate_cost, is_valid_assignment)
 
 def genetic_algorithm():
     """
@@ -60,7 +60,7 @@ def linear_regression():
 
     """
 
-def greedy_schedulign():
+def greedy_scheduling():
     """
     A greedy scheduling approach will be used as our baseline model in comparison 
     with the genetic_algorithm model. It will provide a finalized course scheduling, as well, 

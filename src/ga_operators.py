@@ -10,7 +10,7 @@ apply elitism to create a new population.
 
 
 import random
-from preprocessing import make_course_table
+from src.preprocessing import make_course_table
 
 def initialize_population(population_size=50):
     """
