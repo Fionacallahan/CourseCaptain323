@@ -64,6 +64,20 @@ def capacity_summary_statistics():
 
     enrolled_data = []
     cap_data = []
+<<<<<<< HEAD
+=======
+    #section = read_table()
+    with open("input_data/most_important/student_cap.csv", mode='r') as file:
+        reader = csv.reader(file, delimiter='\t')
+        next(reader)
+        #print(row[2] for row in reader)
+        for row in reader: 
+            if len(row) < 4:
+                continue 
+
+            cap_data.append(int(row[2]))
+            enrolled_data.append(int(row[3]))
+>>>>>>> eddd53884b7b15bf0d0ace0d6c416ef27ef1630a
 
     with open("input_data/most_important/student_cap.csv", mode='r', encoding="cp1252") as file:
         reader = csv.reader(file, delimiter="\t")
@@ -87,6 +101,7 @@ def capacity_summary_statistics():
     print("Number of classes at capacity:", capped)
     print("Number of classes over capacity:", over)
 
+<<<<<<< HEAD
 
 def sections_per_term_stats():
 
@@ -95,6 +110,14 @@ def sections_per_term_stats():
     sections_per_term = (section.groupby("term_code")["section_id"].count().reset_index(name="total_sections"))
 
     terms = pd.read_csv("input_data/most_important/term.csv", sep="\t", encoding="cp1252")
+=======
+    #figure out how many sections of a class are offered each term: 
+    section = pd.read_csv('input_data/most_important/section.csv')
+
+    sections_per_term = (section.groupby("term_code")["section_id"].count().reset_index(name="total_sections"))
+
+    terms = pd.read_csv('input_data/most_important/terms.csv')
+>>>>>>> eddd53884b7b15bf0d0ace0d6c416ef27ef1630a
 
     sections_per_term = sections_per_term.merge(terms[["term_code", "year", "semester"]], on="term_code", how="left")
 
