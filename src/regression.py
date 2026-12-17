@@ -75,7 +75,6 @@ def linear_regression(X_train, y_train):
 
 def evaluate(model, X_test, y_test):
     pred = np.clip(model.predict(X_test), 0, None)
-    y_pred = model
     print(f"Test MAE: {mean_absolute_error(y_test, pred):.2f}")
     print(f"Test MSE: {mean_squared_error(y_test, pred):.2f}")
     print(f"Test R^2: {r2_score(y_test, pred):.3f}")
