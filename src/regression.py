@@ -75,11 +75,24 @@ def linear_regression(X_train, y_train):
 
 def evaluate(model, X_test, y_test):
     pred = np.clip(model.predict(X_test), 0, None)
-    print(f"Test MAE: {mean_absolute_error(y_test, pred):.2f}")
-    print(f"Test MSE: {mean_squared_error(y_test, pred):.2f}")
-    print(f"Test R^2: {r2_score(y_test, pred):.3f}")
-    # Baseline: predict "same as last time"
-    print(f"Baseline MAE: {mean_absolute_error(y_test, X_test['prev_enrolled']):.2f}")
+
+    predictions = {
+        "Lasso" : pred, 
+        "Baseline: last offering" : X_test["prev_enrolled"], 
+        "Baseline: same semester last year" : X_test["same_sem_last_year"],
+    }
+
+    rows = []
+    for name, pred in predictions.items():
+        rows.append({
+            "Method": name,
+            "MAE": mean_absolute_error(y_test, pred),
+            "MSE": mean_squared_error(y_test, pred),
+            "R^2": r2_score(y_test, pred),
+        })
+
+    results = pd.DataFrame(rows).set_index("Method").round(3)
+    print(results)
 
 def predict_next_term(model, df, next_semester):
     """ 
