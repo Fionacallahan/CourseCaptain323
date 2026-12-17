@@ -11,7 +11,7 @@ from collections import Counter
 import pandas as pd
 
 
-def genetic_algorithm(max_generations=10):
+def genetic_algorithm(predictions, max_generations=10):
     """
     need to: 
         1. initialize population
@@ -41,8 +41,8 @@ def genetic_algorithm(max_generations=10):
         while len(new_population) < len(population):
 
             #selection - torunament_selection
-            parentOne = tournament_selection(population)
-            parentTwo = tournament_selection(population)
+            parentOne = tournament_selection(population, predictions)
+            parentTwo = tournament_selection(population, predictions)
 
             #Crossover
             childOne, childTwo = crossover(parentOne, parentTwo)
@@ -75,6 +75,7 @@ CONFLICT_PENALTY = 1000
 
 def is_valid_assignment(course, room, time, schedule):
     return not any(a["room"] == room and a["time"] == time for a in schedule)
+
 
 def calculate_cost(course, room, time, schedule):
     cost = 0
