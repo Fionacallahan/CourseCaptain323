@@ -54,7 +54,7 @@ def create_chromosome(courses, rooms, times):
 
     return individual
 
-def count_conflicts(chromosome):
+def count_conflicts(chromosome, predictions):
     #room_capacities = make_room_capacities()
     enrollment = {}
 
@@ -62,13 +62,18 @@ def count_conflicts(chromosome):
     slots = Counter((g["room"], g["time"]) for g in chromosome)
     current_penalties = sum(n - 1 for n in slots.values() if n > 1)
 
-    return current_penalties
+    #return current_penalties
     #look at capacity overflow 
+    room_capacities = make_room_capacities()
+    class_room = chromosome["room"]
+    for room in room_capacities:
+        if class_room == room: 
+            if predictions[chromosome["course_code"]] > room_capacities[room]:
+                current_conflicts += 1
 
-    #look at same dept dept overlaps 
 
 
-def fitness(chromosome):
+def fitness(chromosome, predictions):
     """
     Calculate the fitness of the a certain class schedule
 
@@ -77,9 +82,9 @@ def fitness(chromosome):
     with the highest fitness
     
     """
-    return -count_conflicts(chromosome)
+    return -count_conflicts(chromosome, predictions)
 
-def tournament_selection(population):
+def tournament_selection(population, predictions):
     """
     USing the tournamnet_selection method, chromosomes will be selected based on their fitness level from the method, 
     `fitness(chromosome)`
@@ -89,7 +94,7 @@ def tournament_selection(population):
     
     """
     contestants = random.sample(population, 3)
-    winner = copy.deepcopy(max(contestants, key = fitness))
+    winner = copy.deepcopy(max(contestants, key = fitness(predictions)))
 
     return winner
 

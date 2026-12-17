@@ -92,10 +92,10 @@ def _read_clean(path):
     df.columns = df.columns.str.strip()
     return df.apply(lambda col: col.str.strip())
 
-def make_section_table(path="input_data/most_important/section.csv"):
+def make_section_table(path="input_data/most_important/course.csv"):
     # just making a list of section IDs
     df = pd.read_csv(path, sep="\t", dtype=str, encoding="cp1252", encoding_errors="replace")
-    return df["section_id"]
+    return df["course_code"]
     
     df.columns = df.columns.str.strip()
     #df = df[df["term_code"] == term].drop_duplicates("section_id")
