@@ -85,16 +85,31 @@ def add_lag_features(ct):
     # First offering of each course has no history -> can't be used for training
     return ct.dropna(subset=["prev_enrolled"]).reset_index(drop=True)
 
-def make_course_table():
-    course_data = []
-    with open('course.csv', mode='r') as file:
-        reader = csv.reader(file)
-        next(reader)
-        course_data = [row[0] for row in reader]
+def _read_clean(path):
+    #makes sure that all the values read in are clear of errors
+    df = pd.read_csv(path, skipinitialspace=True, dtype=str)
+    df.columns = df.columns.str.strip()
+    return df.apply(lambda col: col.str.strip())
 
-    return course_data
+def make_section_table(path="input_data/most_important/section.csv"):
+    # just making a list of section IDs
+    df = pd.read_csv(path, sep="\t", dtype=str, encoding="cp1252", encoding_errors="replace")
+    return df["section_id"]
+    
+    df.columns = df.columns.str.strip()
+    #df = df[df["term_code"] == term].drop_duplicates("section_id")
+    # df = df[df["delivery_code"] == "DCAM"]    # uncomment once you've checked the values
+    df["cap"] = pd.to_numeric(df["cap"], errors="coerce").fillna(0).astype(int)
+    return df[["section_id", "course_code", "cap"]]
 
-def make_time_table():
-    course_data = []
-    time = pd.read_csv("input_data/most_important/timslots.csv")
-    print(time)
+    #return course_data
+
+def make_room_capacities(path="input_data/most_important/rooms.csv"):
+    df = _read_clean(path)
+    return dict(zip(df["Room_ID"], df["Capacity"].astype(int)))
+
+def make_room_table(path="input_data/most_important/rooms.csv"):
+    return _read_clean(path)["Room_ID"].tolist()
+
+def make_time_table(path="input_data/most_important/timeslots.csv"):
+    return _read_clean(path)["ID"].tolist()   
