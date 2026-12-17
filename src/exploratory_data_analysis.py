@@ -3,62 +3,6 @@ import pandas as pd
 import matplotlib.pyplot as plt
 from src.preprocessing import read_table
 
-# def compute_summary_statistics():
-    
-#     #look at the student_cap and see how many classes are capped or over 
-#     enrolled_data = []
-#     cap_data = []
-#     #section = read_table()
-#     with open("input_data/most_important/student_cap.csv", mode='r') as file:
-#         reader = csv.reader(file)
-#         next(reader)
-
-#         for row in reader:
-#             if len(row) >= 4:
-#                 enrolled_data.append(int(row[3]))
-#                 cap_data.append(int(row[2]))
-
-#         #enrolled_data = [int(row[3]) for row in reader]
-#         #cap_data = [int(row[2]) for row in reader]
-
-#     #j = 0
-#     capped = 0
-#     over = 0
-
-#     for i in range(len(enrolled_data)):
-#         if enrolled_data[i] == cap_data[i]:
-#             capped += 1
-
-#         elif enrolled_data[i] > cap_data[i]:
-#             over += 1
-#     # for i in enrolled_data:
-#     #     if i  == cap_data[j]:
-#     #         capped += 1
-#     #     elif i > cap_data[j]:
-#     #         over += 1
-#     #     j += 1
-
-#     print("The number of classes that are capped: ", capped)
-#     print("The number of sections that are over the limit: ", over)
-
-#     #figure out how many sections of a class are offered each term: 
-#     section = pd.read_csv("input_data/most_important/section.csv", sep="\t", encoding="cp1252")
-
-#     sections_per_term = (section.groupby("term_code")["section_id"].count().reset_index(name="total_sections"))
-
-#     terms = pd.read_csv("input_data/most_important/term.csv", sep="\t", encoding="cp1252")
-
-#     # Merge the summary with the term information
-#     sections_per_term = sections_per_term.merge(
-#     terms[["term_code", "year", "semester"]],
-#     on="term_code",
-#     how="left"
-#     )
-
-#     sections_per_term = sections_per_term.sort_values("term_code")
-
-#     print(sections_per_term)
-#     data_visualization(sections_per_term)
 
 def capacity_summary_statistics():
 

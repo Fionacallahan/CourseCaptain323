@@ -70,7 +70,7 @@ def genetic_algorithm(predictions, max_generations=10):
 
     return best, count_conflicts(best, predictions)
 
-#time for greedy algorithm: 
+#time for greedy algorithm: -- serves as a baseline
 CONFLICT_PENALTY = 1000
 
 def is_valid_assignment(course, room, time, schedule):
@@ -105,6 +105,7 @@ def greedy_scheduling(predictions):
                 cap = rooms[room]
                 cost = load[time]
 
+                #penalty excess based on conflicts and such
                 if (room, time) in occupied:
                     cost += CONFLICT_PENALTY
 
@@ -135,23 +136,12 @@ def random_scheduling(predictions):
     return schedule, count_conflicts(schedule, predictions)
 
 def schedule_grid(schedule):
+    #a nice way to print the schedule that is optimized 
     df = pd.DataFrame(schedule)
     return df.pivot_table(
         index="room", columns="time", values="course_id",
         aggfunc=lambda s: " / ".join(map(str, s)), fill_value=""
     )
-
-
-"""
-def greedy_scheduling():
-
-    A greedy scheduling approach will be used as our baseline model in comparison 
-    with the genetic_algorithm model. It will provide a finalized course scheduling, as well, 
-    and be evaluated on the number of "conflicts" generated - the same metric used for 
-    our genetic_algorithm() evaluation. 
-
-
-"""
     
     
     

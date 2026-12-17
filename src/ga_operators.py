@@ -8,7 +8,6 @@ apply elitism to create a new population.
 
 """
 
-
 import random
 from src.preprocessing import make_time_table, make_section_table, make_room_table, make_room_capacities
 from collections import Counter
@@ -92,7 +91,7 @@ def fitness(chromosome, predictions):
 
 def tournament_selection(population, predictions):
     """
-    USing the tournamnet_selection method, chromosomes will be selected based on their fitness level from the method, 
+    Using the tournamnet_selection method, chromosomes will be selected based on their fitness level from the method, 
     `fitness(chromosome)`
 
     This method was selected based on the results from Homework 5 - it served as the best selection method compared to the 
