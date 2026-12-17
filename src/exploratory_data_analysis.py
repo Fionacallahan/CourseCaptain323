@@ -107,7 +107,8 @@ def sections_per_term_stats():
 
     terms = pd.read_csv("input_data/most_important/term.csv", sep="\t", encoding="cp1252")
     #figure out how many sections of a class are offered each term: 
-    section = pd.read_csv('input_data/most_important/section.csv')
+    section = pd.read_csv("input_data/most_important/section.csv", sep="\t", encoding="cp1252")
+    
 
     sections_per_term = (section.groupby("term_code")["section_id"].count().reset_index(name="total_sections"))
 
@@ -117,7 +118,7 @@ def sections_per_term_stats():
 
     sections_per_term = sections_per_term.sort_values("term_code")
 
-    print(sections_per_term)
+    #print(sections_per_term)
 
     return sections_per_term
 
