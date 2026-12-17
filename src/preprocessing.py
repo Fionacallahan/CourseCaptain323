@@ -93,3 +93,8 @@ def make_course_table():
         course_data = [row[0] for row in reader]
 
     return course_data
+
+def make_time_table():
+    course_data = []
+    time = pd.read_csv("input_data/most_important/timslots.csv")
+    print(time)
