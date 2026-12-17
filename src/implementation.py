@@ -52,14 +52,6 @@ def genetic_algorithm():
 
             return population
 
-
-def linear_regression():
-    """
-    need to: 
-        predict the enrollment number for each course for an upcoming semester
-
-    """
-
 def greedy_scheduling():
     """
     A greedy scheduling approach will be used as our baseline model in comparison 
