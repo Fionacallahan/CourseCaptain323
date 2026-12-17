@@ -10,7 +10,9 @@ apply elitism to create a new population.
 
 
 import random
-from src.preprocessing import make_course_table
+from src.preprocessing import make_time_table, make_section_table, make_room_table, make_room_capacities
+from collections import Counter
+import copy
 
 def initialize_population(population_size=50):
     """
@@ -25,9 +27,8 @@ def initialize_population(population_size=50):
     # a chromosome is represented as: 
     # a dictionary: "course ID": ____, "room": ___, "time": ___
     # this is done in the create_chromosome class
-    courses = make_course_table()
+    courses = make_section_table()
 
-    # TODO: create these lists
     rooms = make_room_table()
     times = make_time_table()
 
@@ -52,16 +53,30 @@ def create_chromosome(courses, rooms, times):
 
     return individual
 
+def count_conflicts(chromosome):
+    #room_capacities = make_room_capacities()
+    enrollment = {}
+
+    #look at conflicts 
+    slots = Counter((g["room"], g["time"]) for g in chromosome)
+    current_penalties = sum(n - 1 for n in slots.values() if n > 1)
+
+    return current_penalties
+    #look at capacity overflow 
+
+    #look at same dept dept overlaps 
+
 
 def fitness(chromosome):
     """
-    TODO: Calculate the fitness of the a certain class schedule
+    Calculate the fitness of the a certain class schedule
+
+    Since there is the implementation of the greedy algorithm, 
+    this is just the negative number of the costs since we want the chromosome 
+    with the highest fitness
     
     """
-
-
-    # fitness will be number of non-attacking pairs based on the school that the class is in?
-    # thinking integer-valued
+    return -count_conflicts(chromosome)
 
 def tournament_selection(population):
     """
@@ -72,39 +87,28 @@ def tournament_selection(population):
     Roulette Wheel method. 
     
     """
+    contestants = random.sample(population, 3)
+    winner = copy.deepcopy(max(contestants, key = fitness))
 
-    #TODO: is this actually tournament selection?
-    contestants = random.sample(population, min(tournament_size, len(population)))
+    return winner
 
-    for i in population: 
-        fitness_weights.append(fitness(i))
-
-    #randomly select subset of chromosomes and choose the one with the highest fitness 
-    selected = random.choices(population, weights = fitness_weights, k = 1)[0]
-    return selected.copy() 
 
 def crossover(parentOne, parentTwo):
     """
-    TODO: Combine genetic information from selected parents to produce offspring 
+    Combine genetic information from selected parents to produce offspring 
     """
     # We will be using uniform crossover because the order does NOT matter very much
-    child = []
+    childOne = []
+    childTwo = []
 
     for geneOne, geneTwo in zip(parentOne, parentTwo):
+        temp1, temp2 = (geneOne, geneTwo) if random.random() < .5 else (geneTwo, geneOne)
+        childOne.append({"course_id": geneOne["course_id"], "room": temp1["room"], "time": temp1["time"]})
+        childTwo.append({"course_id": geneOne["course_id"], "room": temp2["room"], "time": temp2["time"]})
+        
 
-        #TODO: what happens if this is not true??
-        if geneOne["course_id"] == geneTwo["course_id"]:
-            selected_gene = random.choice([geneOne, geneTwo])
-            assignment = {"course_id": geneOne["course_id"],
-            "room": selected_gene["room"],
-            "time": selected_gene["time"]}
 
-            child.append(assignment)
-
-        else:
-            pass
-
-    return child
+    return childOne, childTwo
 
     
 def random_assignment_mutation(chromosome, rooms, time, mutation_rate):
@@ -113,19 +117,17 @@ def random_assignment_mutation(chromosome, rooms, time, mutation_rate):
     """
     # select two positions and reverse the sequence between them
     probability = random.random()
-    chromosome_copy = [gene.copy() for gene in chromosome]
-    
-    for gene in chromosome_copy:
+    probability2 = random.random()
+    mutated = copy.deepcopy(chromosome)
 
+    for gene in mutated:
         if probability < mutation_rate:
-            if random.choice(["room", "time"]) == "room":
+            if probability2 < .5: 
                 gene["room"] = random.choice(rooms)
-
-            else: 
+            else:
                 gene["time"] = random.choice(time)
 
-    return chromosome_copy
-
+    return mutated
 
 def apply_elitism(population, offspring, elite_size=1):
     """
@@ -140,6 +142,7 @@ def apply_elitism(population, offspring, elite_size=1):
     best_indices = []
 
     #index_values = []
+    print(elite_size)
     for j in range(elite_size):
         best_index = None
 
