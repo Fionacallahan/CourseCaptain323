@@ -53,6 +53,7 @@ def load_course_term(files):
             .agg(enrolled=("enrolled", "sum"),
                cap=("cap", "sum"),
                n_sections=("section_id", "count"),
+               section_id=("section_id", list),
                any_closed=("closed", "max"),
                dept_code=("dept_code", "first"),
                credits=("credits", "first"))

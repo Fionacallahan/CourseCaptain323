@@ -142,8 +142,9 @@ def apply_elitism(population, offspring, elite_size=1):
     new_population = [chromosome.copy() for chromosome in offspring]
     best_indices = []
 
+    # DEBUG
     #index_values = []
-    print(elite_size)
+    # print(elite_size)
     for j in range(elite_size):
         best_index = None
 

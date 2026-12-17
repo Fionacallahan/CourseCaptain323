@@ -116,11 +116,11 @@ def greedy_scheduling(enrollments=None):
 
 def random_scheduling():
     """Baseline: assign each course to a uniformly random (room, time)."""
-    random = random.Random()   # own RNG so runs are reproducible and don't touch global state
+    random_var = random.Random()   # own RNG so runs are reproducible and don't touch global state
     courses, rooms, times = make_section_table(), make_room_table(), make_time_table()
 
     schedule = [
-        {"course_id": c, "room": random.choice(rooms), "time": random.choice(times)}
+        {"course_id": c, "room": random_var.choice(rooms), "time": random_var.choice(times)}
         for c in courses
     ]
     return schedule, count_conflicts(schedule)
