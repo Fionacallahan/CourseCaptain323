@@ -112,7 +112,7 @@ def sections_per_term_stats():
 
     sections_per_term = (section.groupby("term_code")["section_id"].count().reset_index(name="total_sections"))
 
-    #terms = pd.read_csv(:input_data/most_important/term.csv')
+    terms = pd.read_csv('input_data/most_important/term.csv')
 
     sections_per_term = sections_per_term.merge(terms[["term_code", "year", "semester"]], on="term_code", how="left")
 

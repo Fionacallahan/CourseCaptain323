@@ -1,4 +1,5 @@
 import numpy as np
+import pandas as pd 
 from sklearn.pipeline import Pipeline
 from sklearn.compose import ColumnTransformer
 from sklearn.preprocessing import StandardScaler, OneHotEncoder
@@ -61,8 +62,8 @@ def linear_regression(X_train, y_train):
         alpha = results["params"][i].get("model__alpha", "n/a")
         train_mse = -results["mean_train_score"][i]
         val_mse = -results["mean_test_score"][i]
-        print(f"{model_name:<17} alpha={str(alpha):<8} "
-              f"train MSE: {train_mse:.4f}  val MSE: {val_mse:.4f}")
+        # print(f"{model_name:<17} alpha={str(alpha):<8} "
+        #      f"train MSE: {train_mse:.4f}  val MSE: {val_mse:.4f}")
         
     best_model_name = type(grid_search.best_params_["model"]).__name__
     best_alpha = grid_search.best_params_.get("model__alpha", "n/a")
@@ -74,8 +75,41 @@ def linear_regression(X_train, y_train):
 
 def evaluate(model, X_test, y_test):
     pred = np.clip(model.predict(X_test), 0, None)
+    y_pred = model
     print(f"Test MAE: {mean_absolute_error(y_test, pred):.2f}")
     print(f"Test MSE: {mean_squared_error(y_test, pred):.2f}")
     print(f"Test R^2: {r2_score(y_test, pred):.3f}")
     # Baseline: predict "same as last time"
     print(f"Baseline MAE: {mean_absolute_error(y_test, X_test['prev_enrolled']):.2f}")
+
+def predict_next_term(model, df, next_semester):
+    """ 
+    Args:
+        df: course_term table with lag features 
+        next_semester: "Fall" or "Spring"
+
+    Returns: 
+        {course_code: predicted_enrollment
+    """
+
+    df = df.sort_values("term_code")
+    last = df.groupby("course_code").tail(1).set_index("course_code")
+    last_same = (df[df["semester"] == next_semester]
+                 .groupby("course_code").tail(1).set_index("course_code"))
+    
+    X_next = pd.DataFrame({
+        "course_code": last.index,
+        "prev_enrolled": last["enrolled"].values,
+        "prev_cap": last["cap"].values,
+        "prev_n_sections": last["n_sections"].values,
+        "prev_was_full": ((last["enrolled"] >= last["cap"])
+                          | (last["any_closed"] == 1)).astype(int).values,
+        "same_sem_last_year": last_same["enrolled"].reindex(last.index)
+                                 .fillna(last["enrolled"]).values,
+        "credits": last["credits"].values,
+        "dept_code": last["dept_code"].values,
+        "semester": next_semester,
+    })
+
+    preds = np.rint(np.clip(model.predict(X_next), 0, None)).astype(int)
+    return dict(zip(X_next["course_code"], preds))
