@@ -4,7 +4,7 @@ Implementation of our program including Linear Regression and Genetic Algorithms
 """
 from src.ga_operators import initialize_population, fitness, crossover, random_assignment_mutation, tournament_selection, apply_elitism, count_conflicts
 import random
-from src.preprocessing import make_room_table, make_section_table, make_time_table
+from src.preprocessing import make_room_table, make_section_table, make_time_table, make_room_capacities
 #from src.GreedyStrategy import (calculate_cost, is_valid_assignment)
 import heapq
 from collections import Counter
@@ -30,7 +30,7 @@ def genetic_algorithm(predictions, max_generations=10):
     chromosome = population[1]
     #target = fitness(chromosome)
     courses, rooms, times = make_section_table(), make_room_table(), make_time_table()
-    best = max(population, key=fitness)
+    best = max(population, key=lambda ind: fitness(ind, predictions=predictions))
 
 
     for gen in range(max_generations):
@@ -59,16 +59,16 @@ def genetic_algorithm(predictions, max_generations=10):
             new_population.append(childTwo)
 
             #elite_size = 
-        final_population = apply_elitism(population, new_population, elite_size=1) 
+        final_population = apply_elitism(population, new_population, predictions, elite_size=1) 
         population = final_population
-        best = max(population, key=fitness)
+        best = max(population, key=lambda ind: fitness(ind, predictions=predictions))
             
         #our second stopping condition technically
-        if count_conflicts(best) == 0:
+        if count_conflicts(best, predictions) == 0:
             break
 
 
-    return best, count_conflicts(best)
+    return best, count_conflicts(best, predictions)
 
 #time for greedy algorithm: 
 CONFLICT_PENALTY = 1000
@@ -86,11 +86,10 @@ def calculate_cost(course, room, time, schedule):
     # Extend: + penalty if room capacity < course enrollment, instructor clash, etc.
     return cost
 
-def greedy_scheduling(enrollments=None):
-    courses, rooms, times = make_section_table(), make_room_table(), make_time_table()
-    enrollments = enrollments or {}
+def greedy_scheduling(predictions):
+    courses, rooms, times = make_section_table(), make_room_capacities(), make_time_table()
 
-    heap = [(-enrollments.get(c, 0), i, c) for i, c in enumerate(courses)]
+    heap = [(-predictions.get(c, 0), i, c) for i, c in enumerate(courses)]
     heapq.heapify(heap)
 
     schedule = []
@@ -102,9 +101,18 @@ def greedy_scheduling(enrollments=None):
         best_cost, best_slot = None, None
         for room in rooms:
             for time in times:
+                size = predictions.get(course, 0)
+                cap = rooms[room]
                 cost = load[time]
+
                 if (room, time) in occupied:
                     cost += CONFLICT_PENALTY
+
+                if size > cap:
+                    cost += CONFLICT_PENALTY
+                else:
+                    cost += (cap - size) * 0.01
+
                 if best_cost is None or cost < best_cost:
                     best_cost, best_slot = cost, (room, time)
         room, time = best_slot
@@ -112,10 +120,10 @@ def greedy_scheduling(enrollments=None):
         occupied.add(best_slot)
         load[time] += 1
 
-    return schedule, count_conflicts(schedule)
+    return schedule, count_conflicts(schedule, predictions)
 
 
-def random_scheduling():
+def random_scheduling(predictions):
     """Baseline: assign each course to a uniformly random (room, time)."""
     random_var = random.Random()   # own RNG so runs are reproducible and don't touch global state
     courses, rooms, times = make_section_table(), make_room_table(), make_time_table()
@@ -124,7 +132,7 @@ def random_scheduling():
         {"course_id": c, "room": random_var.choice(rooms), "time": random_var.choice(times)}
         for c in courses
     ]
-    return schedule, count_conflicts(schedule)
+    return schedule, count_conflicts(schedule, predictions)
 
 def schedule_grid(schedule):
     df = pd.DataFrame(schedule)

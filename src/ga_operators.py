@@ -64,12 +64,18 @@ def count_conflicts(chromosome, predictions):
 
     #return current_penalties
     #look at capacity overflow 
+    
     room_capacities = make_room_capacities()
-    class_room = chromosome["room"]
-    for room in room_capacities:
-        if class_room == room: 
-            if predictions[chromosome["course_code"]] > room_capacities[room]:
-                current_conflicts += 1
+    for i in range(0, len(chromosome)):
+        class_room = chromosome[i]["room"]
+        for room in room_capacities:
+            if class_room == room: 
+                if chromosome[i]["course_id"] not in predictions:
+                    continue
+                if predictions[chromosome[i]["course_id"]] == room_capacities[room]:
+                    current_penalties += 1
+
+    return current_penalties
 
 
 
@@ -82,7 +88,7 @@ def fitness(chromosome, predictions):
     with the highest fitness
     
     """
-    return -count_conflicts(chromosome, predictions)
+    return (count_conflicts(chromosome, predictions) * -1)
 
 def tournament_selection(population, predictions):
     """
@@ -94,7 +100,7 @@ def tournament_selection(population, predictions):
     
     """
     contestants = random.sample(population, 3)
-    winner = copy.deepcopy(max(contestants, key = fitness(predictions)))
+    winner = copy.deepcopy(max(contestants, key =lambda ind: fitness(ind, predictions=predictions)))
 
     return winner
 
@@ -135,7 +141,7 @@ def random_assignment_mutation(chromosome, rooms, time, mutation_rate):
 
     return mutated
 
-def apply_elitism(population, offspring, elite_size=1):
+def apply_elitism(population, offspring, predictions, elite_size=1):
     """
     Using the default, elite_size = 1, we will preserve the best 
     chromsome from the previous generation and combine them with the best 
@@ -157,7 +163,7 @@ def apply_elitism(population, offspring, elite_size=1):
             if i in best_indices: 
                 continue
 
-            if best_index is None or fitness(population[i]) > fitness(population[best_index]):
+            if best_index is None or fitness(population[i], predictions) > fitness(population[best_index], predictions):
                 best_index = i
 
         best_indices.append(best_index)
@@ -171,7 +177,7 @@ def apply_elitism(population, offspring, elite_size=1):
             if i in worst_indices: 
                 continue
 
-            if worst_index is None or fitness(offspring[i]) < fitness(offspring[worst_index]):
+            if worst_index is None or fitness(offspring[i], predictions) < fitness(offspring[worst_index], predictions):
                 worst_index = i
 
         worst_indices.append(worst_index)
