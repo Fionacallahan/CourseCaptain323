@@ -86,11 +86,13 @@ def add_lag_features(ct):
     return ct.dropna(subset=["prev_enrolled"]).reset_index(drop=True)
 
 def _read_clean(path):
+    #makes sure that all the values read in are clear of errors
     df = pd.read_csv(path, skipinitialspace=True, dtype=str)
     df.columns = df.columns.str.strip()
     return df.apply(lambda col: col.str.strip())
 
 def make_section_table(path="input_data/most_important/section.csv"):
+    # just making a list of section IDs
     df = pd.read_csv(path, sep="\t", dtype=str, encoding="cp1252", encoding_errors="replace")
     return df["section_id"]
     

@@ -14,6 +14,7 @@ from src.preprocessing import make_time_table, make_section_table, make_room_tab
 from collections import Counter
 import copy
 
+
 def initialize_population(population_size=50):
     """
     The first step in a Genetic Algorithm 

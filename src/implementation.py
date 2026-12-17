@@ -7,6 +7,8 @@ import random
 from src.preprocessing import make_room_table, make_section_table, make_time_table
 #from src.GreedyStrategy import (calculate_cost, is_valid_assignment)
 import heapq
+from collections import Counter
+import pandas as pd
 
 
 def genetic_algorithm(max_generations=10):
@@ -24,7 +26,7 @@ def genetic_algorithm(max_generations=10):
     population = initialize_population(population_size=50)
     
     #debugging: 
-    print("initial population size:", len(population))
+    #print("initial population size:", len(population))
     chromosome = population[1]
     #target = fitness(chromosome)
     courses, rooms, times = make_section_table(), make_room_table(), make_time_table()
@@ -34,7 +36,7 @@ def genetic_algorithm(max_generations=10):
     for gen in range(max_generations):
         #fitness_values = [fitness(individual) for individual in population]
         new_population = []
-        print("gen", gen, "population size:", len(population))
+        #print("gen", gen, "population size:", len(population))
 
         while len(new_population) < len(population):
 
@@ -84,26 +86,52 @@ def calculate_cost(course, room, time, schedule):
     return cost
 
 def greedy_scheduling(enrollments=None):
-    """enrollments: optional {course_id: size}; if None, courses go in table order."""
     courses, rooms, times = make_section_table(), make_room_table(), make_time_table()
     enrollments = enrollments or {}
 
-    # Max-heap via negative size; index breaks ties so IDs never get compared
     heap = [(-enrollments.get(c, 0), i, c) for i, c in enumerate(courses)]
     heapq.heapify(heap)
 
     schedule = []
+    occupied = set()          # (room, time) pairs already used
+    load = Counter()          # courses per time slot
+
     while heap:
         _, _, course = heapq.heappop(heap)
         best_cost, best_slot = None, None
         for room in rooms:
             for time in times:
-                cost = calculate_cost(course, room, time, schedule)
+                cost = load[time]
+                if (room, time) in occupied:
+                    cost += CONFLICT_PENALTY
                 if best_cost is None or cost < best_cost:
                     best_cost, best_slot = cost, (room, time)
-        schedule.append({"course_id": course, "room": best_slot[0], "time": best_slot[1]})
+        room, time = best_slot
+        schedule.append({"course_id": course, "room": room, "time": time})
+        occupied.add(best_slot)
+        load[time] += 1
 
     return schedule, count_conflicts(schedule)
+
+
+def random_scheduling():
+    """Baseline: assign each course to a uniformly random (room, time)."""
+    random = random.Random()   # own RNG so runs are reproducible and don't touch global state
+    courses, rooms, times = make_section_table(), make_room_table(), make_time_table()
+
+    schedule = [
+        {"course_id": c, "room": random.choice(rooms), "time": random.choice(times)}
+        for c in courses
+    ]
+    return schedule, count_conflicts(schedule)
+
+def schedule_grid(schedule):
+    df = pd.DataFrame(schedule)
+    return df.pivot_table(
+        index="room", columns="time", values="course_id",
+        aggfunc=lambda s: " / ".join(map(str, s)), fill_value=""
+    )
+
 
 """
 def greedy_scheduling():
